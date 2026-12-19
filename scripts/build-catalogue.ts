@@ -12,6 +12,7 @@
 // changes take effect a few days ahead: see src/station/history.ts.
 import { readFile } from "node:fs/promises";
 import type { CatalogueShow } from "../src/station/schedule.ts";
+import { fetchWithRetry, readShows } from "./lib/fetch.ts";
 import {
   parseSoundPage,
   readFeed,
@@ -21,10 +22,6 @@ import {
   type Show,
   type Sound,
 } from "./lib/catalogue.ts";
-
-const { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: key } =
-  process.env;
-if (!url || !key) throw new Error("Missing Supabase variables in .env.local");
 
 const OUTPUT = new URL("../public/catalogue.json", import.meta.url);
 const CONCURRENCY = 4;
@@ -41,21 +38,13 @@ const NOT_IN_FEED: Record<number, string> = {
   659: "show-659-ft-shaka-lion-joe-kay-soul-edits-forgotten-gems",
 };
 
-const query = new URLSearchParams({
-  select: "slug,title,published_at,links",
-  profile: "eq.QiEFFErt688",
-  state: "eq.published",
-  tags: "ov.{5,10,11,15}",
-  order: "published_at.asc",
-});
-
-const response = await fetch(`${url}/rest/v1/shows?${query}`, {
-  headers: { apikey: key },
-});
-if (!response.ok) throw new Error(`Supabase: HTTP ${response.status}`);
-const rows = ((await response.json()) as Row[]).filter(
-  (row) => Number(row.slug) >= FIRST_EPISODE && row.links?.soundcloud,
-);
+const rows = (
+  await readShows<Row>({
+    select: "slug,title,published_at,links",
+    tags: "ov.{5,10,11,15}",
+    order: "published_at.asc",
+  })
+).filter((row) => Number(row.slug) >= FIRST_EPISODE && row.links?.soundcloud);
 
 const newest = Math.max(...rows.map((row) => Number(row.slug) || 0));
 
@@ -87,20 +76,10 @@ if (unlisted.length) console.warn(`No link found for: ${unlisted.join(", ")}`);
 
 rows.push(...[...newer.keys()].sort((a, b) => a - b).map((n) => newer.get(n)!));
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-async function readSoundCloud(
-  link: string,
-  attempt = 1,
-): Promise<Sound | null> {
-  const page = await fetch(link);
-  if (page.status === 404 || page.status === 410) return null;
-  if (!page.ok) {
-    if (attempt >= 4) throw new Error(`HTTP ${page.status} for ${link}`);
-    await sleep(attempt * 5000);
-    return readSoundCloud(link, attempt + 1);
-  }
-  return parseSoundPage(await page.text(), link);
+async function readSoundCloud(link: string): Promise<Sound | null> {
+  const gone = (page: Response) => page.status === 404 || page.status === 410;
+  const page = await fetchWithRetry(link, (page) => page.ok || gone(page));
+  return gone(page) ? null : parseSoundPage(await page.text(), link);
 }
 
 const shows: Show[] = [];

@@ -5,6 +5,7 @@
 // Soulection's tracklist site. Shows that already have a file are skipped:
 // delete one to fetch it again.
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
+import { fetchWithRetry, readShows } from "./lib/fetch.ts";
 import { findPage, readSongs, toTracks, type Song } from "./lib/tracklists.ts";
 
 const SITE = "https://radio.soulection.com";
@@ -20,32 +21,13 @@ type DatabaseShow = {
 const CATALOGUE = new URL("../public/catalogue.json", import.meta.url);
 const OUTPUT = new URL("../public/tracklists/", import.meta.url);
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-async function get(path: string, attempt = 1): Promise<Response> {
-  const response = await fetch(`${SITE}${path}`);
-  if (response.ok) return response;
-  if (attempt >= 4) throw new Error(`HTTP ${response.status} for ${path}`);
-  await sleep(attempt * 5000);
-  return get(path, attempt + 1);
-}
+const get = (path: string) => fetchWithRetry(`${SITE}${path}`);
 
 /** The database's tracklists, in the site's song shape, by show number */
 async function readDatabase(): Promise<Map<string, Song[]>> {
-  const { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: key } = process.env;
-  if (!url || !key) throw new Error("Missing Supabase variables in .env.local");
-
-  const query = new URLSearchParams({
+  const shows = await readShows<DatabaseShow>({
     select: "slug,chapters(markers(timestamp,rawTrack))",
-    profile: "eq.QiEFFErt688",
-    state: "eq.published",
   });
-  const response = await fetch(`${url}/rest/v1/shows?${query}`, {
-    headers: { apikey: key },
-  });
-  if (!response.ok) throw new Error(`Supabase: HTTP ${response.status}`);
-
-  const shows: DatabaseShow[] = await response.json();
   return new Map(
     shows.map((show) => [
       show.slug,
