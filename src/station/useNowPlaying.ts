@@ -1,14 +1,10 @@
 import { useEffect, useState } from "react";
 import { asset } from "@/helper";
+import type { Track } from "./tracklist";
 
-type Track = { at: number; name: string };
-
-// Each show's file comes from `pnpm catalogue`
 const readTracklist = async (slug: string): Promise<Track[]> => {
   const response = await fetch(asset(`/tracklists/${slug}.json`));
-  if (!response.ok) return [];
-  const rows: [number, string][] = await response.json();
-  return rows.map(([at, name]) => ({ at, name }));
+  return response.ok ? response.json() : [];
 };
 
 /** The track on air, from the show's tracklist. Undefined if it isn't known */
@@ -31,5 +27,5 @@ export const useNowPlaying = (slug: string | undefined, position: number) => {
     };
   }, [slug]);
 
-  return tracks.filter((track) => track.at <= position).pop()?.name;
+  return tracks.filter(([at]) => at <= position).pop()?.[1];
 };
