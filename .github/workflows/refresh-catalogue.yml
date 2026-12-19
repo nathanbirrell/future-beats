@@ -1,0 +1,61 @@
+name: Refresh catalogue
+
+on:
+  schedule:
+    # Monday morning in Melbourne, after the week's show is out
+    - cron: "17 22 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency: refresh-catalogue
+
+env:
+  BRANCH: bot/refresh-catalogue
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      # Installs the Node and pnpm versions in .mise.toml
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - run: pnpm install --frozen-lockfile
+      - name: Fetch new shows and tracklists
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          node scripts/build-catalogue.ts
+          node scripts/build-tracklists.ts
+      - run: pnpm test:unit
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain public)" ]; then
+            echo "Nothing new"
+            exit 0
+          fi
+          node scripts/describe-changes.ts > "$RUNNER_TEMP/body.md"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add public
+          git commit -m "chore: refresh the catalogue"
+          git push --force origin "$BRANCH"
+          number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base main --head "$BRANCH" \
+              --title "chore: refresh the catalogue" --body-file "$RUNNER_TEMP/body.md"
+          fi
+          # Pushes made with the workflow's token don't start CI by themselves
+          gh workflow run ci.yml --ref "$BRANCH"
