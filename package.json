@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "catalogue": "set -a && . ./.env.local && node scripts/build-catalogue.mjs && node scripts/build-tracklists.ts"
+    "catalogue": "set -a && . ./.env.local && node scripts/build-catalogue.ts && node scripts/build-tracklists.ts"
   },
   "dependencies": {
     "date-fns": "^2.30.0",
