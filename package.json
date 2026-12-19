@@ -16,7 +16,6 @@
     "catalogue": "set -a && . ./.env.local && node scripts/build-catalogue.mjs && node scripts/build-tracklists.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.36.0",
     "date-fns": "^2.30.0",
     "prettier": "^3.0.3",
     "react": "^18.2.0",
