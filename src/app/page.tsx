@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from "react";
 import { Background } from "@/components/Background";
 import { Loading } from "@/components/Loading";
 import { Logo } from "@/components/Logo";
+import { PlayButton } from "@/components/PlayButton";
 import {
   asset,
   formatClock,
@@ -73,20 +74,11 @@ const App = () => {
               First broadcast {formatDate(show.publishedAt)}
             </p>
 
-            <button
-              className="my-4 inline-flex h-16 w-16 items-center justify-center rounded-full transition hover:scale-105 disabled:opacity-40"
-              onClick={tunedIn ? tuneOut : tuneIn}
+            <PlayButton
+              status={status}
               disabled={!ready}
-              title={tunedIn ? "Stop listening" : "Tune in"}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={asset(`/icons/${tunedIn ? "pause" : "play"}.svg`)}
-                alt={tunedIn ? "Stop listening" : "Tune in"}
-                width={50}
-                height={50}
-              />
-            </button>
+              onClick={tunedIn ? tuneOut : tuneIn}
+            />
 
             <p className="h-5 text-xs opacity-80" aria-live="polite">
               {status === "tuning" && "Tuning in…"}
