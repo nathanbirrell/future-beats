@@ -36,12 +36,12 @@ const App = () => {
   }, [ready, toggle]);
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col justify-between px-4 text-center">
-      <header className="my-4 flex justify-center lg:my-8">
+    <div className="mx-auto flex min-h-[100svh] max-w-md flex-col justify-between px-4 text-center">
+      <header className="my-2 flex justify-center sm:my-4 lg:my-8">
         {show || error ? (
-          <Logo className="text-xl" />
+          <Logo className="text-sm sm:text-xl" />
         ) : (
-          <Loading className="text-xl" />
+          <Loading className="text-sm sm:text-xl" />
         )}
       </header>
 

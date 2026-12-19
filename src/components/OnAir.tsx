@@ -27,12 +27,12 @@ export const OnAir = ({
   return (
     <>
       <img
-        className="mx-auto aspect-square w-full max-w-[min(24rem,42vh)] rounded-md object-cover drop-shadow-md"
+        className="mx-auto aspect-square w-full max-w-[min(24rem,36svh)] sm:max-w-[min(24rem,42vh)] rounded-md object-cover drop-shadow-md"
         src={artwork}
         alt=""
       />
 
-      <p className="mt-4 text-xs uppercase tracking-wider">
+      <p className="mt-3 text-xs uppercase tracking-wider sm:mt-4">
         <span
           className={`mr-2 inline-block h-2 w-2 rounded-full bg-red-500 ${
             status === "live" ? "animate-pulse" : ""
@@ -40,7 +40,9 @@ export const OnAir = ({
         />
         On air now
       </p>
-      <h1 className="mt-1 text-lg leading-snug">{show.title}</h1>
+      <h1 className="mt-1 text-lg leading-snug [text-wrap:balance]">
+        {show.title}
+      </h1>
       <p className="text-xs opacity-70">
         First broadcast {formatDate(show.publishedAt)}
       </p>
@@ -65,7 +67,7 @@ export const OnAir = ({
       </p>
 
       {track && (
-        <div className="mt-4 text-sm">
+        <div className="mt-3 text-sm sm:mt-4">
           <p className="text-xs uppercase tracking-wider opacity-70">
             Now playing
           </p>
@@ -73,14 +75,24 @@ export const OnAir = ({
         </div>
       )}
 
-      <p className="mt-4 text-sm">
-        <a href={show.soundcloud} target="_blank" rel="noreferrer">
+      <p className="mt-1 text-sm sm:mt-2">
+        <a
+          className="inline-block p-2"
+          href={show.soundcloud}
+          target="_blank"
+          rel="noreferrer"
+        >
           Soundcloud
         </a>
         {show.appleMusic && (
           <>
             <span className="mx-1">|</span>
-            <a href={show.appleMusic} target="_blank" rel="noreferrer">
+            <a
+              className="inline-block p-2"
+              href={show.appleMusic}
+              target="_blank"
+              rel="noreferrer"
+            >
               Apple Music
             </a>
           </>

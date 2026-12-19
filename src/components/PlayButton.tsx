@@ -34,7 +34,7 @@ export const PlayButton = ({ status, disabled, onClick }: Props) => {
     <button
       ref={button}
       type="button"
-      className={`${styles.button} relative my-4 h-16 w-16 rounded-full transition-transform enabled:hover:scale-105 enabled:active:scale-95 disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}
+      className={`${styles.button} relative my-2 h-16 w-16 rounded-full transition-transform enabled:hover:scale-105 enabled:active:scale-95 disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}
       data-status={status}
       onClick={onClick}
       disabled={disabled}
