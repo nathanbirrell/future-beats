@@ -68,5 +68,5 @@ npx wrangler pages deploy out --project-name future-beats
 ```
 
 `natee.biz/futurebeats` is built by the `natee.biz` repo itself: its build
-clones this repo's `master` branch and builds it, so nothing built is checked in.
+clones this repo's `main` branch and builds it, so nothing built is checked in.
 A push here goes live at the next `natee.biz` deploy.
