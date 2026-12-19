@@ -12,12 +12,13 @@ pnpm test:unit    # Vitest only
 pnpm test:e2e     # Playwright only, against the built site
 pnpm typecheck
 pnpm lint
+pnpm format       # oxfmt; CI runs format:check
 pnpm build        # static site in dist/
 ```
 
 ## Making changes
 
-- Before calling work done, run `pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm build`. Check visual and playback changes in a browser.
+- Before calling work done, run `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format:check` and `pnpm build`. Check visual and playback changes in a browser.
 - Commit each logical change on its own, with a Conventional Commits message (`feat:`, `fix:`, `chore:`).
 - Work in a git worktree by default, so the main checkout and other sessions are left alone:
   `git fetch && git worktree add .claude/worktrees/<name> -b <branch> origin/main`.
