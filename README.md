@@ -8,7 +8,7 @@ There is no streaming server. The schedule in [src/station/schedule.ts](src/stat
 is worked out from the clock, so everyone who tunes in hears the same moment of the
 same show. Audio comes from SoundCloud's official player.
 
-`public/catalogue.json` lists the shows on air. Refresh it with `npm run catalogue`
+`public/catalogue.json` lists the shows on air. Refresh it with `pnpm catalogue`
 and commit the result. Changing the catalogue re-deals the schedule, so listeners
 jump to a different show at the next reload.
 
@@ -17,6 +17,13 @@ The same command saves a tracklist to `public/tracklists/` for each show after
 [Soulection's tracklist site](https://radio.soulection.com). Commit those too.
 
 ## Set-up your dev server
+
+Install [mise](https://mise.jdx.dev), then install Node, pnpm and the dependencies:
+
+```bash
+mise trust && mise install
+pnpm install
+```
 
 Make some certs in `.ssl/*`:
 
@@ -44,7 +51,7 @@ NEXT_PUBLIC_SUPPORT_LINK=SUPPORT_URL
 Run your dev server:
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
@@ -52,21 +59,21 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 ## Test
 
 ```bash
-npm test
+pnpm test
 ```
 
 ## Deploy
 
-`npm run build` writes a static site to `out/`. The `NEXT_PUBLIC_*` variables in
+`pnpm build` writes a static site to `out/`. The `NEXT_PUBLIC_*` variables in
 `.env.local` are built into it.
 
 On its own Cloudflare Pages project (then add a custom domain such as `radio.natee.biz`):
 
 ```bash
-npm run build
-npx wrangler pages deploy out --project-name future-beats
+pnpm build
+pnpm dlx wrangler pages deploy out --project-name future-beats
 ```
 
 `natee.biz/futurebeats` is built by the `natee.biz` repo itself: its build
-clones this repo's `master` branch and builds it, so nothing built is checked in.
+clones this repo's `main` branch and builds it, so nothing built is checked in.
 A push here goes live at the next `natee.biz` deploy.
