@@ -44,8 +44,6 @@ Make a `.env.local` file:
 ```bash
 VITE_SUPABASE_URL=https://API_URL.supabase.co
 VITE_SUPABASE_ANON_KEY=API_KEY
-VITE_GITHUB_PROJECT=https://github.com/nathanbirrell/future-beats
-VITE_SUPPORT_LINK=SUPPORT_URL
 ```
 
 Run your dev server:
