@@ -10,7 +10,6 @@ const shows: CatalogueShow[] = [3, 5, 7, 11].map((duration, i) => ({
   artwork: null,
   soundcloud: "",
 }));
-const CYCLE = 26;
 
 test("slots are back to back and cover the requested time", () => {
   for (let now = STATION_EPOCH; now < STATION_EPOCH + 90; now++) {
