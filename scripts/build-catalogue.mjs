@@ -7,7 +7,13 @@
 // the database and the feed round durations (the schedule needs them exact) and
 // the database's artwork host no longer exists. Shows that have been removed
 // from SoundCloud are left off air.
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
+import {
+  parseSoundPage,
+  readFeed,
+  saveCatalogue,
+  toShow,
+} from "./lib/catalogue.ts";
 
 const { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: key } =
   process.env;
@@ -60,25 +66,8 @@ for (const show of JSON.parse(await readFile(OUTPUT, "utf8")))
 for (const [number, path] of Object.entries(NOT_IN_FEED))
   addNewer(Number(number), `https://soundcloud.com/soulection/${path}`);
 
-let feedShows = 0;
-for (let page = FEED; page; ) {
-  const feed = await fetch(page);
-  if (!feed.ok) throw new Error(`SoundCloud feed: HTTP ${feed.status}`);
-  const xml = await feed.text();
-  for (const [item] of xml.matchAll(/<item>.*?<\/item>/gs)) {
-    // Anything without an episode number is a teaser or a one-off
-    const number = item.match(/<title>[^<]*?Show\s*#\s*(\d+)/)?.[1];
-    const link = item.match(/<link>([^<]+)<\/link>/)?.[1];
-    if (!number || !link) continue;
-    addNewer(Number(number), link);
-    feedShows++;
-  }
-  page = xml
-    .match(/rel="next" href="([^"]+)"|href="([^"]+)" rel="next"/)
-    ?.slice(1)
-    .find(Boolean);
-}
-if (!feedShows) throw new Error("No shows found in the SoundCloud feed");
+for (const [number, link] of await readFeed(FEED, fetch))
+  addNewer(number, link);
 
 const latest = Math.max(newest, ...newer.keys());
 const unlisted = [];
@@ -98,12 +87,7 @@ async function readSoundCloud(link, attempt = 1) {
     await sleep(attempt * 5000);
     return readSoundCloud(link, attempt + 1);
   }
-  const hydration = (await page.text()).match(
-    /window\.__sc_hydration = (.*?);<\/script>/s,
-  );
-  if (!hydration) throw new Error(`Unrecognised page: ${link}`);
-  const sound = JSON.parse(hydration[1]).find((h) => h.hydratable === "sound");
-  return sound?.data ?? null;
+  return parseSoundPage(await page.text(), link);
 }
 
 const shows = [];
@@ -115,28 +99,12 @@ async function worker() {
     const index = next++;
     const row = rows[index];
     const sound = await readSoundCloud(row.links.soundcloud);
-    const playable =
-      sound?.full_duration &&
-      sound.embeddable_by === "all" &&
-      !["BLOCK", "SNIP"].includes(sound.policy);
-    if (!playable) {
+    const show = toShow(row, sound);
+    if (!show) {
       dropped.push(row.slug);
       continue;
     }
-    // Newer shows have no database row, so describe them from SoundCloud
-    const title =
-      row.title ?? sound.title.replace(/^Show\b/, "Soulection Radio Show");
-    const publishedAt =
-      row.published_at ?? sound.release_date ?? sound.display_date;
-    shows[index] = {
-      slug: row.slug,
-      title,
-      publishedAt: publishedAt.slice(0, 10),
-      duration: sound.full_duration,
-      artwork: sound.artwork_url?.replace("-large.", "-t500x500.") ?? null,
-      soundcloud: row.links.soundcloud,
-      appleMusic: row.links.appleMusic,
-    };
+    shows[index] = show;
     if (index % 50 === 0) console.log(`${index}/${rows.length}`);
   }
 }
@@ -144,11 +112,7 @@ async function worker() {
 await Promise.all(Array.from({ length: CONCURRENCY }, worker));
 
 const onAir = shows.filter(Boolean);
-// Never overwrite a good catalogue with a broken one
-if (onAir.length < rows.length / 2)
-  throw new Error(`Only ${onAir.length}/${rows.length} shows were playable`);
-
-await writeFile(OUTPUT, JSON.stringify(onAir));
+await saveCatalogue(onAir, rows.length, OUTPUT);
 const hours = onAir.reduce((sum, show) => sum + show.duration, 0) / 3_600_000;
 console.log(
   `${onAir.length} shows on air (${Math.round(hours)} hours), ` +
