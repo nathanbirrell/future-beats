@@ -59,3 +59,18 @@ jobs:
           fi
           # Pushes made with the workflow's token don't start CI by themselves
           gh workflow run ci.yml --ref "$BRANCH"
+
+          # A removal is permanent, so it waits for a person
+          if grep -q '^## Removed$' "$RUNNER_TEMP/body.md"; then
+            echo "Shows were removed: leaving the pull request to be checked"
+            exit 0
+          fi
+          sha=$(git rev-parse HEAD)
+          for _ in $(seq 30); do
+            run=$(gh run list --workflow ci.yml --commit "$sha" --event workflow_dispatch \
+              --limit 1 --json databaseId --jq '.[0].databaseId')
+            [ -n "$run" ] && break
+            sleep 5
+          done
+          gh run watch "$run" --exit-status
+          gh pr merge "$BRANCH" --merge --delete-branch --match-head-commit "$sha"
