@@ -9,12 +9,25 @@ import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 const SITE = "https://radio.soulection.com";
 // The database stops here
 const DATABASE_LAST_SHOW = 655;
+type Song = {
+  timestamp: string;
+  artist?: string | null;
+  song?: string | null;
+};
+type Track = [at: number, name: string];
+type DatabaseShow = {
+  slug: string;
+  chapters: {
+    markers: { timestamp: string | null; rawTrack: string | null }[];
+  }[];
+};
+
 const CATALOGUE = new URL("../public/catalogue.json", import.meta.url);
 const OUTPUT = new URL("../public/tracklists/", import.meta.url);
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function get(path, attempt = 1) {
+async function get(path: string, attempt = 1): Promise<Response> {
   const response = await fetch(`${SITE}${path}`);
   if (response.ok) return response;
   if (attempt >= 4) throw new Error(`HTTP ${response.status} for ${path}`);
@@ -22,9 +35,11 @@ async function get(path, attempt = 1) {
   return get(path, attempt + 1);
 }
 
-async function search(number) {
+async function search(number: number) {
   const query = encodeURIComponent(`#${number}`);
-  const { episodes } = await (await get(`/api/search?q=${query}`)).json();
+  const { episodes }: { episodes: { id: string; title: string }[] } = await (
+    await get(`/api/search?q=${query}`)
+  ).json();
   const title = new RegExp(`#${number}(?!\\d)`);
   return episodes.filter((episode) => title.test(episode.title));
 }
@@ -34,7 +49,7 @@ async function search(number) {
  * pages are matched on the show number in their SoundCloud link instead, and
  * neighbouring numbers are tried
  */
-async function findPage(slug) {
+async function findPage(slug: string) {
   const link = new RegExp(
     `"soundcloudUrl":"https://soundcloud\\.com/soulection/show-${slug}(?!\\d)`,
   );
@@ -47,7 +62,7 @@ async function findPage(slug) {
 }
 
 // The page is a Next.js app, with its data in self.__next_f script chunks
-function readData(html) {
+function readData(html: string) {
   return [
     ...html.matchAll(/self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)/g),
   ]
@@ -55,7 +70,7 @@ function readData(html) {
     .join("");
 }
 
-function readSongs(data) {
+function readSongs(data: string): Song[] {
   const songs = data.match(
     /"songs":(\[(?:\{(?:"(?:[^"\\]|\\.)*"|[^"{}])*\},?)*\])/,
   );
@@ -67,7 +82,7 @@ function readSongs(data) {
 }
 
 /** The database's tracklists, in the site's song shape, by show number */
-async function readDatabase() {
+async function readDatabase(): Promise<Map<string, Song[]>> {
   const { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: key } = process.env;
   if (!url || !key) throw new Error("Missing Supabase variables in .env.local");
 
@@ -81,21 +96,25 @@ async function readDatabase() {
   });
   if (!response.ok) throw new Error(`Supabase: HTTP ${response.status}`);
 
+  const shows: DatabaseShow[] = await response.json();
   return new Map(
-    (await response.json()).map((show) => [
+    shows.map((show) => [
       show.slug,
       show.chapters
         .flatMap((chapter) => chapter.markers)
-        .map(({ timestamp, rawTrack }) => ({ timestamp, song: rawTrack })),
+        .map(({ timestamp, rawTrack }) => ({
+          timestamp: timestamp ?? "",
+          song: rawTrack,
+        })),
     ]),
   );
 }
 
 /** [milliseconds into the show, "Artist - Song"], in order */
-function toTracks(songs) {
+function toTracks(songs: Song[]): Track[] {
   const tracks = songs
     .filter((song) => /^(\d+:)?\d+:\d+$/.test(song.timestamp))
-    .map((song) => [
+    .map((song): Track => [
       song.timestamp.split(":").reduce((sum, part) => sum * 60 + +part, 0) *
         1000,
       [song.artist, song.song]
@@ -109,20 +128,23 @@ function toTracks(songs) {
   return tracks.some(([at]) => at) ? tracks : [];
 }
 
-const exists = (file) =>
+const exists = (file: URL) =>
   access(file).then(
     () => true,
     () => false,
   );
 
 await mkdir(OUTPUT, { recursive: true });
-const missing = [];
+const missing: string[] = [];
 let written = 0;
 
-let database;
+let database: Map<string, Song[]> | undefined;
 
 // One at a time: the tracklist site is someone else's small site
-for (const { slug } of JSON.parse(await readFile(CATALOGUE, "utf8"))) {
+const catalogue: { slug: string }[] = JSON.parse(
+  await readFile(CATALOGUE, "utf8"),
+);
+for (const { slug } of catalogue) {
   const file = new URL(`${slug}.json`, OUTPUT);
   if (await exists(file)) continue;
 
@@ -144,7 +166,7 @@ for (const { slug } of JSON.parse(await readFile(CATALOGUE, "utf8"))) {
     await writeFile(file, JSON.stringify(tracks));
     written++;
   } catch (error) {
-    console.warn(`#${slug}: ${error.message}`);
+    console.warn(`#${slug}: ${(error as Error).message}`);
     missing.push(slug);
   }
 }
