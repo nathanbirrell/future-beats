@@ -28,8 +28,9 @@ test("adding and removing shows leaves the schedule alone until they apply", () 
 
   const later = getSchedule(updated, applies + 2 * HOUR, 200);
   assert.ok(later.every((s) => s.show.slug !== "3"));
-  // The new show gets a turn once the current deal is over
-  assert.ok(later.some((s) => s.show.slug === "21"));
+  // The new show premieres at the next recent slot
+  const premiere = getSchedule(updated, applies, 4);
+  assert.ok(premiere.some((s) => s.show.slug === "21"));
 });
 
 test("what the schedule depends on does not change once listed", () => {

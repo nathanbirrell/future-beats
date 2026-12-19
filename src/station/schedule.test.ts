@@ -29,15 +29,21 @@ test("listeners who tune in at different times agree", () => {
   }
 });
 
-test("every show airs once per deal, in an order that changes", () => {
-  const aired = getSchedule(shows, STATION_EPOCH, 31).map((s) => s.show.slug);
-  const orders = new Set<string>();
-  for (let i = 0; i < aired.length; i += shows.length) {
-    const deal = aired.slice(i, i + shows.length);
-    assert.equal(new Set(deal).size, shows.length);
-    orders.add(deal.join());
-  }
-  assert.ok(orders.size > 1);
+test("recent shows air more often, and every show still gets a turn", () => {
+  const many: CatalogueShow[] = Array.from({ length: 30 }, (_, i) => ({
+    ...shows[0],
+    slug: String(i),
+    publishedAt: `2020-01-${String(i + 1).padStart(2, "0")}`,
+    duration: 1,
+  }));
+  // 24 slots of the 6 newest, and 72 of the other 24
+  const aired = getSchedule(many, STATION_EPOCH, 95).map((s) => s.show.slug);
+  const plays = (slug: number) => aired.filter((s) => s === String(slug)).length;
+
+  for (let i = 0; i < 24; i++) assert.equal(plays(i), 3);
+  for (let i = 24; i < 30; i++) assert.equal(plays(i), 4);
+  aired.forEach((slug, i) => assert.equal(Number(slug) >= 24, i % 4 === 0));
+  aired.slice(1).forEach((slug, i) => assert.notEqual(slug, aired[i]));
 });
 
 test("an empty catalogue has nothing on air", () => {

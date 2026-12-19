@@ -9,7 +9,11 @@ is worked out from the clock, so everyone who tunes in hears the same moment of 
 same show. Audio comes from SoundCloud's official player.
 
 `public/catalogue.json` lists the shows on air. Refresh it with `pnpm catalogue`
-and commit the result. No show repeats until they have all aired.
+and commit the result.
+
+One slot in four plays one of the 6 most recently broadcast shows, so each of
+those airs a few times a week. The other slots work through the rest of the
+catalogue, and no show repeats until its group has all aired.
 
 Changing the catalogue does not disturb the schedule, because new and removed
 shows take effect 3 days after `pnpm catalogue` runs. **Deploy within that time**,

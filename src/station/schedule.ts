@@ -40,6 +40,11 @@ const random = (seed: number) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 
+/** The newest shows, by first broadcast, are in heavy rotation */
+const RECENT_SHOWS = 6;
+/** One slot in this many plays a recent show, the rest play the archive */
+const RECENT_EVERY = 4;
+
 const shuffle = <T>(items: T[], next: () => number): T[] => {
   const order = items.slice();
   for (let i = order.length - 1; i > 0; i--) {
@@ -68,30 +73,44 @@ const draw = (rotation: Rotation, next: () => number) => {
 
 /** Deals slots in order, remembering the ones already dealt */
 const createDealer = (shows: CatalogueShow[]) => {
-  const listed = shows
+  const newestFirst = shows
     .map((show) => ({
       show,
       from: show.addedAt ? Date.parse(show.addedAt) : -Infinity,
       until: show.removedAt ? Date.parse(show.removedAt) : Infinity,
     }))
-    .sort((a, b) => a.show.slug.localeCompare(b.show.slug));
-  const changes = listed
+    .sort(
+      (a, b) =>
+        b.show.publishedAt.localeCompare(a.show.publishedAt) ||
+        b.show.slug.localeCompare(a.show.slug)
+    );
+  const changes = newestFirst
     .flatMap(({ from, until }) => [from, until])
     .filter(Number.isFinite)
     .sort((a, b) => a - b);
 
   const next = random(1);
-  const rotation: Rotation = { pool: [], deck: [] };
+  const recent: Rotation = { pool: [], deck: [] };
+  const archive: Rotation = { pool: [], deck: [] };
   const slots: Slot[] = [];
   let nextChange = -Infinity;
 
   const update = (at: number) => {
-    rotation.pool = listed
+    const onStation = newestFirst
       .filter(({ from, until }) => from <= at && at < until)
       .map(({ show }) => show);
-    rotation.deck = rotation.deck.filter((show) =>
-      rotation.pool.includes(show)
-    );
+    const latest = onStation.slice(0, RECENT_SHOWS);
+    // A show that is new to heavy rotation goes to the front of the queue
+    const arrivals = slots.length
+      ? latest.filter((show) => !recent.pool.includes(show))
+      : [];
+    recent.pool = latest;
+    recent.deck = [
+      ...arrivals,
+      ...recent.deck.filter((show) => latest.includes(show)),
+    ];
+    archive.pool = onStation.slice(RECENT_SHOWS);
+    archive.deck = archive.deck.filter((show) => archive.pool.includes(show));
     nextChange = changes.find((change) => change > at) ?? Infinity;
   };
 
@@ -100,6 +119,9 @@ const createDealer = (shows: CatalogueShow[]) => {
     while (slots.length <= index) {
       const startsAt = slots[slots.length - 1]?.endsAt ?? STATION_EPOCH;
       if (startsAt >= nextChange) update(startsAt);
+      const isRecent =
+        slots.length % RECENT_EVERY === 0 || archive.pool.length === 0;
+      const rotation = isRecent ? recent : archive;
       if (rotation.pool.length === 0) return undefined;
       const show = draw(rotation, next);
       slots.push({ show, startsAt, endsAt: startsAt + show.duration });
