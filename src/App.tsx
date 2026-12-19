@@ -153,7 +153,7 @@ const App = () => {
         <p className="text-xs opacity-90">
           Made with ☕️ in Melbourne, Australia.{" "}
           <a
-            href={import.meta.env.VITE_SUPPORT_LINK}
+            href="https://www.buymeacoffee.com/futurebeats"
             target="_blank"
             rel="noreferrer"
           >
@@ -161,7 +161,7 @@ const App = () => {
           </a>
           .{" "}
           <a
-            href={import.meta.env.VITE_GITHUB_PROJECT}
+            href="https://github.com/nathanbirrell/future-beats"
             target="_blank"
             rel="noreferrer"
           >
