@@ -1,5 +1,5 @@
 import { useLean } from "./useLean";
-import type { Status } from "@/station/useLivePlayer";
+import { isTunedIn, type Status } from "@/station/useLivePlayer";
 import styles from "./PlayButton.module.css";
 
 // Hand-drawn shapes, each with a viewBox that centres it on the disc
@@ -25,7 +25,7 @@ type Props = {
 };
 
 export const PlayButton = ({ status, disabled, onClick }: Props) => {
-  const tunedIn = status === "live" || status === "tuning";
+  const tunedIn = isTunedIn(status);
   const icon = tunedIn ? PAUSE : PLAY;
   const label = tunedIn ? "Stop listening" : "Tune in";
   const button = useLean(!disabled);
