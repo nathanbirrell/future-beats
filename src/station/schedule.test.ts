@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { keepHistory, LEAD_TIME_MS } from "./history.ts";
 import { getSchedule, STATION_EPOCH, type CatalogueShow } from "./schedule.ts";
 
 const shows: CatalogueShow[] = [3, 5, 7, 11].map((duration, i) => ({
@@ -52,6 +51,7 @@ test("an empty catalogue has nothing on air", () => {
 });
 
 // Catalogue changes, see history.ts
+import { keepHistory, LEAD_TIME_MS } from "./history.ts";
 {
   const HOUR = 3_600_000;
   const show = (n: number): CatalogueShow => ({
