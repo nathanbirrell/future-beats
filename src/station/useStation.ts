@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { asset } from "@/helper";
 import { getSchedule, type CatalogueShow, type Slot } from "./schedule";
 
+/** Tabs left open pick up catalogue changes, so they stay with everyone else */
+const REFRESH_MS = 60 * 60 * 1000;
+
 type Station = {
   slots: Slot[];
   /** Station time: the local clock corrected against the web server's */
@@ -17,6 +20,7 @@ export const useStation = (upcoming = 3): Station => {
   const [error, setError] = useState(false);
 
   useEffect(() => {
+    let loaded = false;
     const load = async () => {
       const sentAt = Date.now();
       const response = await fetch(asset("/catalogue.json"), {
@@ -31,11 +35,17 @@ export const useStation = (upcoming = 3): Station => {
       if (Math.abs(drift) > 2000) setOffset(drift);
 
       setShows(await response.json());
+      loaded = true;
     };
-    load().catch((e) => {
-      console.error(e);
-      setError(true);
-    });
+    const refresh = () =>
+      load().catch((e) => {
+        console.error(e);
+        // A failed refresh is harmless: the catalogue in hand still works
+        if (!loaded) setError(true);
+      });
+    refresh();
+    const interval = setInterval(refresh, REFRESH_MS);
+    return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
