@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "pnpm test:unit && pnpm test:e2e",
+    "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "catalogue": "set -a && . ./.env.local && node scripts/build-catalogue.ts && node scripts/build-tracklists.ts"
   },
