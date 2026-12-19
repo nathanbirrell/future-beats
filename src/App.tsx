@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useEffect, useRef } from "react";
 import { Background } from "@/components/Background";
 import { Loading } from "@/components/Loading";
@@ -54,7 +52,6 @@ const App = () => {
 
         {show && (
           <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               className="mx-auto aspect-square w-full max-w-[min(24rem,42vh)] rounded-md object-cover drop-shadow-md"
               src={artwork}
@@ -156,7 +153,7 @@ const App = () => {
         <p className="text-xs opacity-90">
           Made with ☕️ in Melbourne, Australia.{" "}
           <a
-            href={process.env.NEXT_PUBLIC_SUPPORT_LINK}
+            href={import.meta.env.VITE_SUPPORT_LINK}
             target="_blank"
             rel="noreferrer"
           >
@@ -164,7 +161,7 @@ const App = () => {
           </a>
           .{" "}
           <a
-            href={process.env.NEXT_PUBLIC_GITHUB_PROJECT}
+            href={import.meta.env.VITE_GITHUB_PROJECT}
             target="_blank"
             rel="noreferrer"
           >

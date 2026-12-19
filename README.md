@@ -25,7 +25,7 @@ mise trust && mise install
 pnpm install
 ```
 
-Make some certs in `.ssl/*`:
+Make some certs in `.ssl/*`. The dev server uses HTTPS when they are there:
 
 ```bash
 
@@ -42,10 +42,10 @@ mkcert -cert-file .ssl/cert.pem -key-file .ssl/key.pem localhost "*.localhost" l
 Make a `.env.local` file:
 
 ```bash
-NEXT_PUBLIC_SUPABASE_URL=https://API_URL.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=API_KEY
-NEXT_PUBLIC_GITHUB_PROJECT=https://github.com/nathanbirrell/future-beats
-NEXT_PUBLIC_SUPPORT_LINK=SUPPORT_URL
+VITE_SUPABASE_URL=https://API_URL.supabase.co
+VITE_SUPABASE_ANON_KEY=API_KEY
+VITE_GITHUB_PROJECT=https://github.com/nathanbirrell/future-beats
+VITE_SUPPORT_LINK=SUPPORT_URL
 ```
 
 Run your dev server:
@@ -54,7 +54,9 @@ Run your dev server:
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [https://localhost:3000](https://localhost:3000) with your browser to see the result.
+
+`pnpm preview` serves the last build.
 
 ## Test
 
@@ -64,14 +66,15 @@ pnpm test
 
 ## Deploy
 
-`pnpm build` writes a static site to `out/`. The `NEXT_PUBLIC_*` variables in
-`.env.local` are built into it.
+`pnpm build` writes a static site to `dist/`. The `VITE_*` variables in
+`.env.local` are built into it. To serve it from under a path, set
+`BASE_PATH`, e.g. `BASE_PATH=/futurebeats pnpm build`.
 
 On its own Cloudflare Pages project (then add a custom domain such as `radio.natee.biz`):
 
 ```bash
 pnpm build
-pnpm dlx wrangler pages deploy out --project-name future-beats
+pnpm dlx wrangler pages deploy dist --project-name future-beats
 ```
 
 `natee.biz/futurebeats` is built by the `natee.biz` repo itself: its build

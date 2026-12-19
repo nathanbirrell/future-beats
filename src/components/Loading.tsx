@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { ComponentProps } from "react";
 import { Logo } from "./Logo";
 
