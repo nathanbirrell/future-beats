@@ -1,3 +1,21 @@
+# Future Beats
+
+An unofficial 24/7 radio station that plays old Soulection Radio shows.
+
+## How the station works
+
+There is no streaming server. The schedule in [src/station/schedule.ts](src/station/schedule.ts)
+is worked out from the clock, so everyone who tunes in hears the same moment of the
+same show. Audio comes from SoundCloud's official player.
+
+`public/catalogue.json` lists the shows on air. Refresh it with `npm run catalogue`
+and commit the result. Changing the catalogue re-deals the schedule, so listeners
+jump to a different show at the next reload.
+
+The same command saves a tracklist to `public/tracklists/` for each show after
+#655, where the database stops, from
+[Soulection's tracklist site](https://radio.soulection.com). Commit those too.
+
 ## Set-up your dev server
 
 Make some certs in `.ssl/*`:
@@ -14,37 +32,41 @@ mkcert -cert-file .ssl/cert.pem -key-file .ssl/key.pem localhost "*.localhost" l
 
 [Read more](https://geekflare.com/local-dev-environment-ssl/)
 
-Make a `.env` file:
+Make a `.env.local` file:
 
 ```bash
-HTTPS=true
-SSL_CRT_FILE=.ssl/cert.pem
-SSL_KEY_FILE=.ssl/key.pem
-
-REACT_APP_SUPABASE_URL=https://API_URL.supabase.co
-REACT_APP_SUPABASE_ANON_KEY=API_KEY
-SUPABASE_OPENAPI_URL=https://API_URL.supabase.co/rest/v1/?apikey=API_KEY
-
-REACT_APP_SOULECTION_BASE_URL=https://soulection.com/
+NEXT_PUBLIC_SUPABASE_URL=https://API_URL.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=API_KEY
+NEXT_PUBLIC_GITHUB_PROJECT=https://github.com/nathanbirrell/future-beats
+NEXT_PUBLIC_SUPPORT_LINK=SUPPORT_URL
 ```
 
-## Generate Typescript Types
+Run your dev server:
 
 ```bash
-# Can't put this into package.json due to env variables
-npx openapi-typescript $SUPABASE_OPENAPI_URL  --output src/types-supabase.d.ts --version 2
+npm run dev
 ```
 
-## Adding new SVG icons
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-Optimise your files:
+## Test
 
 ```bash
-npx svgo -f ~/path/to/input/files ./src/icons
+npm test
 ```
 
-Import in a component:
+## Deploy
 
-```ts
-import { ReactComponent as MyIcon } from "./icons/myicon.svg";
+`npm run build` writes a static site to `out/`. The `NEXT_PUBLIC_*` variables in
+`.env.local` are built into it.
+
+On its own Cloudflare Pages project (then add a custom domain such as `radio.natee.biz`):
+
+```bash
+npm run build
+npx wrangler pages deploy out --project-name future-beats
 ```
+
+`natee.biz/futurebeats` is built by the `natee.biz` repo itself: its build
+clones this repo's `master` branch and builds it, so nothing built is checked in.
+A push here goes live at the next `natee.biz` deploy.

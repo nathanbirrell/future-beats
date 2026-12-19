@@ -1,59 +1,35 @@
 {
-  "name": "future-beats",
+  "name": "futurebeats.fm",
   "version": "0.1.0",
   "private": true,
-  "homepage": "https://futurebeats.fm",
-  "dependencies": {
-    "@craco/craco": "^6.2.0",
-    "@supabase/supabase-js": "^1.22.5",
-    "@testing-library/jest-dom": "^5.11.4",
-    "@testing-library/react": "^11.1.0",
-    "@testing-library/user-event": "^12.1.10",
-    "@types/jest": "^26.0.15",
-    "@types/node": "^12.0.0",
-    "@types/react": "^17.0.0",
-    "@types/react-dom": "^17.0.0",
-    "@types/uuid": "^8.3.1",
-    "colorthief": "^2.3.2",
-    "date-fns": "^2.23.0",
-    "gh-pages": "^3.2.3",
-    "react": "^17.0.2",
-    "react-dom": "^17.0.2",
-    "react-scripts": "4.0.3",
-    "react-use": "^17.3.1",
-    "typescript": "^4.1.2",
-    "web-vitals": "^1.0.1"
-  },
   "scripts": {
-    "start": "craco start",
-    "build": "craco build",
-    "test": "craco test",
-    "eject": "react-scripts eject",
-    "predeploy": "yarn run build",
-    "deploy": "gh-pages -d build"
+    "dev": "concurrently \"npm run dev-next\" \"npm run dev-ssl-proxy\"",
+    "dev-next": "PORT=3001 next dev",
+    "dev-ssl-proxy": "npx local-ssl-proxy --key .ssl/key.pem --cert .ssl/cert.pem --source 3000 --target 3001",
+    "build": "next build",
+    "lint": "next lint",
+    "test": "node --experimental-strip-types --test src/station/*.test.ts",
+    "catalogue": "set -a && . ./.env.local && node scripts/build-catalogue.mjs && node scripts/build-tracklists.mjs"
   },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+  "dependencies": {
+    "@supabase/supabase-js": "^2.36.0",
+    "concurrently": "^8.2.1",
+    "date-fns": "^2.30.0",
+    "local-ssl-proxy": "^2.0.5",
+    "next": "latest",
+    "prettier": "^3.0.3",
+    "react": "latest",
+    "react-dom": "latest"
   },
   "devDependencies": {
-    "autoprefixer": "^9",
-    "postcss": "^7",
-    "prettier": "^2.3.2",
-    "tailwindcss": "npm:@tailwindcss/postcss7-compat"
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "autoprefixer": "latest",
+    "eslint": "latest",
+    "eslint-config-next": "latest",
+    "postcss": "latest",
+    "tailwindcss": "latest",
+    "typescript": "latest"
   }
 }
