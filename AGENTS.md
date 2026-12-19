@@ -7,7 +7,9 @@ Future Beats: a static Vite and React app that plays old Soulection Radio shows 
 ```bash
 mise install && pnpm install
 pnpm dev          # local server, needs the certificates described in README.md
-pnpm test         # unit tests
+pnpm test         # unit, then browser tests; see README.md for the one-off browser install
+pnpm test:unit    # Vitest only
+pnpm test:e2e     # Playwright only, against the built site
 pnpm typecheck
 pnpm lint
 pnpm build        # static site in dist/

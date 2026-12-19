@@ -15,5 +15,5 @@
     },
     "allowImportingTsExtensions": true
   },
-  "include": ["src", "scripts", "vite.config.ts", "tailwind.config.ts"]
+  "include": ["src", "scripts", "e2e", "playwright.config.ts", "vite.config.ts", "tailwind.config.ts"]
 }

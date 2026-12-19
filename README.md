@@ -70,8 +70,13 @@ Open [https://localhost:3000](https://localhost:3000) with your browser to see t
 ## Test
 
 ```bash
-pnpm test
+pnpm exec playwright install chromium   # once
+pnpm test                               # unit tests, then end-to-end
 ```
+
+`pnpm test:unit` runs the Vitest tests alone, and `pnpm test:e2e` the Playwright
+ones. The end-to-end tests in [e2e/](e2e) build the site and drive it in
+Chromium, with a silent stand-in for the SoundCloud widget and a stopped clock.
 
 ## Deploy
 
