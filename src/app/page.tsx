@@ -160,7 +160,7 @@ const App = () => {
             target="_blank"
             rel="noreferrer"
           >
-            Support this app
+            Support
           </a>
           .{" "}
           <a
@@ -168,7 +168,7 @@ const App = () => {
             target="_blank"
             rel="noreferrer"
           >
-            Contribute on Github
+            Contribute
           </a>
           .<br />
           This app is unofficial. All rights to Soulection LLC.
