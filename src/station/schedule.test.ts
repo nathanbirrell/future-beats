@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { getSchedule, STATION_EPOCH, type CatalogueShow } from "./schedule.ts";
 
 const shows: CatalogueShow[] = [3, 5, 7, 11].map((duration, i) => ({
