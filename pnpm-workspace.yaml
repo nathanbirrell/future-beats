@@ -1,0 +1,5 @@
+allowBuilds:
+  # Optional native speed-ups and a postinstall notice, none needed
+  bufferutil: false
+  es5-ext: false
+  utf-8-validate: false
