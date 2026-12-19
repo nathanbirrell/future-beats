@@ -1,0 +1,62 @@
+/*
+ * The disc turns by a few nested rotations, which add up. Extra ones are paused
+ * until needed, so speeding up or slowing down never makes the shape jump.
+ * Only transforms animate, so nothing is repainted per frame.
+ */
+.drift,
+.live,
+.hover {
+  position: absolute;
+  inset: 0;
+  animation: turn linear infinite;
+}
+
+.drift {
+  animation-duration: 14s;
+}
+
+.live {
+  animation-duration: 16s;
+  animation-play-state: paused;
+}
+
+.hover {
+  animation-duration: 4s;
+  animation-play-state: paused;
+}
+
+.disc {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  /* Uneven on purpose, so that turning it reads as a hand-drawn wobble */
+  border-radius: 44% 56% 49% 51% / 55% 44% 56% 45%;
+}
+
+.button[data-status="tuning"] .live,
+.button[data-status="live"] .live,
+.button[data-status="tuning"] .hover,
+.button:enabled:focus-visible .hover {
+  animation-play-state: running;
+}
+
+/* Touch screens keep :hover after a tap, so only listen to real pointers */
+@media (hover: hover) {
+  .button:enabled:hover .hover {
+    animation-play-state: running;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drift,
+  .live,
+  .hover {
+    animation: none;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
