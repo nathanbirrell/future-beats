@@ -1,28 +1,64 @@
 /*
- * The disc turns by a few nested rotations, which add up. Extra ones are paused
- * until needed, so speeding up or slowing down never makes the shape jump.
+ * The disc is three slightly different white shapes on top of each other,
+ * turning at different speeds and in different directions. Their shared outline
+ * keeps bulging and settling, so it reads as a flowing edge and not as a spin.
  * Only transforms animate, so nothing is repainted per frame.
+ *
+ * Each shape has extra rotations that are paused until needed. Rotations add up,
+ * so speeding up or slowing down never makes a shape jump.
  */
-.drift,
-.live,
-.hover {
+.lobe,
+.hover,
+.live {
   position: absolute;
   inset: 0;
+}
+
+.hover,
+.live,
+.shape {
   animation: turn linear infinite;
 }
 
-.drift {
-  animation-duration: 14s;
-}
-
 .live {
-  animation-duration: 16s;
+  animation-duration: 80s;
   animation-play-state: paused;
 }
 
 .hover {
-  animation-duration: 4s;
+  animation-duration: 22s;
   animation-play-state: paused;
+}
+
+.shape {
+  position: absolute;
+  background: #fff;
+}
+
+/* Uneven sizes, corners and centres of rotation are what make the edge move */
+.lobe:nth-child(1) .shape {
+  inset: 2.5% 0 3%;
+  border-radius: 48% 52% 50% 50% / 51.5% 47.5% 52.5% 48.5%;
+  animation-duration: 40s;
+}
+
+.lobe:nth-child(2) .shape {
+  inset: 0.5% 3% 0 2.5%;
+  border-radius: 52.5% 47.5% 51% 49% / 48% 53% 47% 52%;
+  transform-origin: 51.5% 49%;
+  animation-duration: 54s;
+}
+
+.lobe:nth-child(3) .shape {
+  inset: 2% 2% 2.5% 1%;
+  border-radius: 49.5% 50.5% 46.5% 53.5% / 53.5% 49.5% 50.5% 46.5%;
+  transform-origin: 48.5% 51.5%;
+  animation-duration: 72s;
+}
+
+/* The middle shape turns against the other two */
+.lobe:nth-child(2) * {
+  animation-direction: reverse;
 }
 
 /* Lean towards the pointer. The icon travels further, for a little depth */
@@ -42,14 +78,6 @@
   );
 }
 
-.disc {
-  width: 100%;
-  height: 100%;
-  background: #fff;
-  /* Uneven on purpose, so that turning it reads as a hand-drawn wobble */
-  border-radius: 44% 56% 49% 51% / 55% 44% 56% 45%;
-}
-
 .button[data-status="tuning"] .live,
 .button[data-status="live"] .live,
 .button[data-status="tuning"] .hover,
@@ -65,9 +93,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .drift,
+  .hover,
   .live,
-  .hover {
+  .shape {
     animation: none;
   }
 }

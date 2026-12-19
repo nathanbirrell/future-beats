@@ -42,13 +42,15 @@ export const PlayButton = ({ status, disabled, onClick }: Props) => {
       aria-label={label}
     >
       <span aria-hidden className={`absolute inset-1 ${styles.lean}`}>
-        <span className={styles.hover}>
-          <span className={styles.live}>
-            <span className={styles.drift}>
-              <span className={`block ${styles.disc}`} />
+        {[0, 1, 2].map((lobe) => (
+          <span key={lobe} className={styles.lobe}>
+            <span className={styles.hover}>
+              <span className={styles.live}>
+                <span className={styles.shape} />
+              </span>
             </span>
           </span>
-        </span>
+        ))}
         <svg
           viewBox={icon.viewBox}
           className={`absolute inset-0 h-full w-full fill-neutral-900 ${styles.icon}`}
