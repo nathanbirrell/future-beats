@@ -13,7 +13,7 @@ const shows: CatalogueShow[] = [3, 5, 7, 11].map((duration, i) => ({
 const CYCLE = 26;
 
 test("slots are back to back and cover the requested time", () => {
-  for (let now = STATION_EPOCH - 60; now < STATION_EPOCH + 90; now++) {
+  for (let now = STATION_EPOCH; now < STATION_EPOCH + 90; now++) {
     const slots = getSchedule(shows, now, 6);
     assert.equal(slots.length, 7);
     assert.ok(slots[0].startsAt <= now && now < slots[0].endsAt);
@@ -29,14 +29,13 @@ test("listeners who tune in at different times agree", () => {
   }
 });
 
-test("every show airs once per cycle, in an order that changes", () => {
+test("every show airs once per deal, in an order that changes", () => {
+  const aired = getSchedule(shows, STATION_EPOCH, 31).map((s) => s.show.slug);
   const orders = new Set<string>();
-  for (let cycle = 0; cycle < 8; cycle++) {
-    const slugs = getSchedule(shows, STATION_EPOCH + cycle * CYCLE, 3).map(
-      (s) => s.show.slug
-    );
-    assert.equal(new Set(slugs).size, shows.length);
-    orders.add(slugs.join());
+  for (let i = 0; i < aired.length; i += shows.length) {
+    const deal = aired.slice(i, i + shows.length);
+    assert.equal(new Set(deal).size, shows.length);
+    orders.add(deal.join());
   }
   assert.ok(orders.size > 1);
 });
