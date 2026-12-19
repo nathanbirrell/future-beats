@@ -154,17 +154,27 @@ beforeEach(async () => {
 });
 afterEach(() => rm(dir, { recursive: true }));
 
-const shows = [toShow(row, sound)!, toShow(row, sound)!] satisfies Show[];
+const found: Show[] = ["700", "701"].map(
+  (slug) => toShow({ ...row, slug }, sound)!,
+);
 
 test("the catalogue is kept when over half the shows fail", async () => {
   await assert.rejects(
-    saveCatalogue(shows, 5, output),
+    saveCatalogue([], found, 5, output),
     /Only 2\/5 shows were playable/,
   );
   assert.equal(await readFile(output, "utf8"), "good");
 });
 
 test("the catalogue is written when half the shows are playable", async () => {
-  await saveCatalogue(shows, 4, output);
-  assert.equal(await readFile(output, "utf8"), JSON.stringify(shows));
+  await saveCatalogue(found, found, 4, output);
+  assert.equal(await readFile(output, "utf8"), JSON.stringify(found));
+});
+
+test("a show that is no longer found stays listed, marked as removed", async () => {
+  await saveCatalogue(found, found.slice(1), 2, output);
+  const saved = JSON.parse(await readFile(output, "utf8"));
+  assert.equal(saved.length, 2);
+  assert.ok(Date.parse(saved[0].removedAt) > Date.now());
+  assert.equal(saved[1].removedAt, undefined);
 });

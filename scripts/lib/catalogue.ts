@@ -1,6 +1,8 @@
 // The catalogue script's logic, kept apart from the script so that it can be
 // imported without running it
 import { writeFile } from "node:fs/promises";
+import { keepHistory } from "../../src/station/history.ts";
+import type { CatalogueShow } from "../../src/station/schedule.ts";
 
 export type Row = {
   slug: string;
@@ -20,15 +22,8 @@ export type Sound = {
   artwork_url?: string | null;
 };
 
-export type Show = {
-  slug: string;
-  title: string;
-  publishedAt: string;
-  duration: number;
-  artwork: string | null;
-  soundcloud: string;
-  appleMusic?: string;
-};
+/** A show as found now. Its history is added when the catalogue is saved */
+export type Show = Omit<CatalogueShow, "addedAt" | "removedAt">;
 
 /** The shows on one page of the SoundCloud feed, and the next page's address */
 export function parseFeed(xml: string) {
@@ -101,15 +96,18 @@ export function toShow(row: Row, sound: Sound | null): Show | null {
 }
 
 /**
- * Writes the catalogue, unless fewer than half of the listed shows were
- * playable: a good catalogue is never overwritten with a broken one
+ * Merges the shows found into the previous catalogue and writes it, unless
+ * fewer than half of the listed shows were playable: a good catalogue is never
+ * overwritten with a broken one
  */
 export async function saveCatalogue(
-  shows: Show[],
+  previous: CatalogueShow[],
+  found: Show[],
   listed: number,
   output: URL,
 ) {
-  if (shows.length < listed / 2)
-    throw new Error(`Only ${shows.length}/${listed} shows were playable`);
-  await writeFile(output, JSON.stringify(shows));
+  if (found.length < listed / 2)
+    throw new Error(`Only ${found.length}/${listed} shows were playable`);
+  const catalogue = keepHistory(previous, found, Date.now());
+  await writeFile(output, JSON.stringify(catalogue));
 }

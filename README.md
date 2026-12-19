@@ -9,8 +9,17 @@ is worked out from the clock, so everyone who tunes in hears the same moment of 
 same show. Audio comes from SoundCloud's official player.
 
 `public/catalogue.json` lists the shows on air. Refresh it with `pnpm catalogue`
-and commit the result. Changing the catalogue re-deals the schedule, so listeners
-jump to a different show at the next reload.
+and commit the result.
+
+One slot in four plays one of the 6 most recently broadcast shows, so each of
+those airs a few times a week. The other slots work through the rest of the
+catalogue, and no show repeats until its group has all aired.
+
+Changing the catalogue does not disturb the schedule, because new and removed
+shows take effect 3 days after `pnpm catalogue` runs. **Deploy within that time**,
+or listeners jump to a different show when the change reaches them. For the same
+reason, don't delete shows from the file by hand. Changing how shows are dealt in
+`schedule.ts` does re-deal the schedule.
 
 The same command saves a tracklist to `public/tracklists/` for each show: from
 the database up to #655, where it stops, and from

@@ -7,6 +7,9 @@
 // the database and the feed round durations (the schedule needs them exact) and
 // the database's artwork host no longer exists. Shows that have been removed
 // from SoundCloud are left off air.
+//
+// The schedule is dealt from this file, so shows are never deleted from it, and
+// changes take effect a few days ahead: see src/station/history.ts.
 import { readFile } from "node:fs/promises";
 import {
   parseSoundPage,
@@ -61,7 +64,8 @@ const addNewer = (number, soundcloud) => {
     newer.set(number, { slug: String(number), links: { soundcloud } });
 };
 
-for (const show of JSON.parse(await readFile(OUTPUT, "utf8")))
+const previous = JSON.parse(await readFile(OUTPUT, "utf8"));
+for (const show of previous)
   addNewer(Number(show.slug), show.soundcloud);
 for (const [number, path] of Object.entries(NOT_IN_FEED))
   addNewer(Number(number), `https://soundcloud.com/soulection/${path}`);
@@ -112,7 +116,7 @@ async function worker() {
 await Promise.all(Array.from({ length: CONCURRENCY }, worker));
 
 const onAir = shows.filter(Boolean);
-await saveCatalogue(onAir, rows.length, OUTPUT);
+await saveCatalogue(previous, onAir, rows.length, OUTPUT);
 const hours = onAir.reduce((sum, show) => sum + show.duration, 0) / 3_600_000;
 console.log(
   `${onAir.length} shows on air (${Math.round(hours)} hours), ` +

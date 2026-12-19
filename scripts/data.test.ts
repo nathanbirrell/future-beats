@@ -2,13 +2,13 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "vitest";
-import type { Show } from "./lib/catalogue.ts";
+import type { CatalogueShow } from "../src/station/schedule.ts";
 import type { Track } from "./lib/tracklists.ts";
 
 const PUBLIC = new URL("../public/", import.meta.url);
 const read = (path: string) =>
   JSON.parse(readFileSync(new URL(path, PUBLIC), "utf8"));
-const catalogue: Show[] = read("catalogue.json");
+const catalogue: CatalogueShow[] = read("catalogue.json");
 
 const isText = (value: unknown) => typeof value === "string" && value !== "";
 
@@ -33,7 +33,10 @@ test("every show has the fields the app needs", () => {
       !(Number.isInteger(show.duration) && show.duration > 0) ||
       !(show.artwork === null || isText(show.artwork)) ||
       !/^https:\/\/(www\.)?soundcloud\.com\//.test(show.soundcloud) ||
-      !(show.appleMusic === undefined || isText(show.appleMusic)),
+      !(show.appleMusic === undefined || isText(show.appleMusic)) ||
+      [show.addedAt, show.removedAt].some(
+        (date) => date !== undefined && Number.isNaN(Date.parse(date)),
+      ),
   );
   assert.deepEqual(
     broken.map((show) => show.slug),
