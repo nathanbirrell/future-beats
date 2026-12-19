@@ -33,7 +33,8 @@ The [Refresh catalogue](.github/workflows/refresh-catalogue.yml) job runs
 when something changed. It can also be run by hand from the Actions tab. It needs
 the `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` repository secrets.
 
-After merging it, `natee.biz` opens its own pull request to ship the change.
+The job merges the pull request once CI passes, unless a show was removed, which
+is left for you to check. `natee.biz` then picks the change up within a day.
 GitHub turns the schedule off after 60 days without activity in this repository.
 
 ## Set-up your dev server
