@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Future Beats: a static Next.js app that plays old Soulection Radio shows as a 24/7 station.
+Future Beats: a static Vite and React app that plays old Soulection Radio shows as a 24/7 station.
 
 ## Commands
 
@@ -10,7 +10,7 @@ pnpm dev          # local server, needs the certificates described in README.md
 pnpm test         # unit tests
 pnpm typecheck
 pnpm lint
-pnpm build        # static site in out/
+pnpm build        # static site in dist/
 ```
 
 ## Making changes

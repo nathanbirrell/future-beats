@@ -9,7 +9,7 @@
 // from SoundCloud are left off air.
 import { readFile, writeFile } from "node:fs/promises";
 
-const { NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_ANON_KEY: key } =
+const { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: key } =
   process.env;
 if (!url || !key) throw new Error("Missing Supabase variables in .env.local");
 

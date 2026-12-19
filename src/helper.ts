@@ -2,7 +2,7 @@ import { format, parseISO } from "date-fns";
 
 /** Path to a file in public/, which may be served from under a sub-path */
 export const asset = (path: string) =>
-  `${process.env.NEXT_PUBLIC_BASE_PATH || ""}${path}`;
+  `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;
 
 export const formatDate = (date: string) =>
   format(parseISO(date), "MMMM d yyyy");
