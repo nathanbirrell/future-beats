@@ -19,6 +19,7 @@ jobs:
       - run: pnpm test:unit
       - run: pnpm typecheck
       - run: pnpm lint
+      - run: pnpm format:check
       - run: pnpm build
 
   e2e:

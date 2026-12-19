@@ -1,12 +1,13 @@
 // The tracklist script's logic, kept apart from the script so that it can be
 // imported without running it
 
+import type { Track } from "../../src/station/tracklist.ts";
+
 export type Song = {
   timestamp: string;
   artist?: string | null;
   song?: string | null;
 };
-export type Track = [at: number, name: string];
 /** Fetches a path from the tracklist site */
 type Get = (path: string) => Promise<Response>;
 

@@ -80,7 +80,7 @@ const render = async () => {
   const iframe = { current: document.createElement("iframe") };
   const view = renderHook(
     (onAir: Slot) => useLivePlayer(iframe, onAir, Date.now),
-    { initialProps: first }
+    { initialProps: first },
   );
   return { ...view, iframe: iframe.current };
 };

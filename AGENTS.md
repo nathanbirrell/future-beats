@@ -12,12 +12,13 @@ pnpm test:unit    # Vitest only
 pnpm test:e2e     # Playwright only, against the built site
 pnpm typecheck
 pnpm lint
+pnpm format       # oxfmt; CI runs format:check
 pnpm build        # static site in dist/
 ```
 
 ## Making changes
 
-- Before calling work done, run `pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm build`. Check visual and playback changes in a browser.
+- Before calling work done, run `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format:check` and `pnpm build`. Check visual and playback changes in a browser.
 - Commit each logical change on its own, with a Conventional Commits message (`feat:`, `fix:`, `chore:`).
 - Work in a git worktree by default, so the main checkout and other sessions are left alone:
   `git fetch && git worktree add .claude/worktrees/<name> -b <branch> origin/main`.
@@ -32,11 +33,8 @@ pnpm build        # static site in dist/
 
 ## Shipping to production
 
-Merging to `main` here does not ship anything by itself. For a change to reach
-production, `~/dev/natee.biz` must be updated: it serves this app at
-`natee.biz/futurebeats`.
+Merging to `main` here does not ship anything by itself. `natee.biz` (`~/dev/natee.biz`)
+serves this app at `natee.biz/futurebeats`, and builds it from a pinned commit of this repo.
 
-- The plan is for `natee.biz` to clone this repo's `main` and build it, using
-  `scripts/build-futurebeats.mjs`. That is not merged yet, so check how
-  `natee.biz` currently gets the app before you rely on it.
+- To ship, update the pin in its `scripts/build-futurebeats.ts` through a PR there.
 - If you change how this repo installs or builds, `natee.biz` has to change to match.

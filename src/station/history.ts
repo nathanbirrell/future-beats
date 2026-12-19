@@ -14,7 +14,7 @@ export const LEAD_TIME_MS = 3 * 24 * 60 * 60 * 1000;
 export const keepHistory = (
   previous: CatalogueShow[],
   found: CatalogueShow[],
-  now: number
+  now: number,
 ): CatalogueShow[] => {
   const effective = new Date(now + LEAD_TIME_MS).toISOString();
   const before = new Map(previous.map((show) => [show.slug, show]));

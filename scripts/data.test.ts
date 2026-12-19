@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "vitest";
 import type { CatalogueShow } from "../src/station/schedule.ts";
-import type { Track } from "./lib/tracklists.ts";
+import type { Track } from "../src/station/tracklist.ts";
 
 const PUBLIC = new URL("../public/", import.meta.url);
 const read = (path: string) =>

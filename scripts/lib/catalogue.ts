@@ -48,7 +48,7 @@ export async function readFeed(
   get: (url: string) => Promise<Response>,
 ) {
   const shows: [number: number, link: string][] = [];
-  for (let page: string | undefined = first; page; ) {
+  for (let page: string | undefined = first; page;) {
     const feed = await get(page);
     if (!feed.ok) throw new Error(`SoundCloud feed: HTTP ${feed.status}`);
     const parsed = parseFeed(await feed.text());
@@ -61,9 +61,7 @@ export async function readFeed(
 
 /** A SoundCloud page's data for its track, or null if it has none */
 export function parseSoundPage(html: string, link: string): Sound | null {
-  const hydration = html.match(
-    /window\.__sc_hydration = (.*?);<\/script>/s,
-  );
+  const hydration = html.match(/window\.__sc_hydration = (.*?);<\/script>/s);
   if (!hydration) throw new Error(`Unrecognised page: ${link}`);
   const entries: { hydratable: string; data?: Sound }[] = JSON.parse(
     hydration[1],

@@ -10,7 +10,6 @@ const shows: CatalogueShow[] = [3, 5, 7, 11].map((duration, i) => ({
   artwork: null,
   soundcloud: "",
 }));
-const CYCLE = 26;
 
 test("slots are back to back and cover the requested time", () => {
   for (let now = STATION_EPOCH; now < STATION_EPOCH + 90; now++) {
@@ -38,7 +37,8 @@ test("recent shows air more often, and every show still gets a turn", () => {
   }));
   // 24 slots of the 6 newest, and 72 of the other 24
   const aired = getSchedule(many, STATION_EPOCH, 95).map((s) => s.show.slug);
-  const plays = (slug: number) => aired.filter((s) => s === String(slug)).length;
+  const plays = (slug: number) =>
+    aired.filter((s) => s === String(slug)).length;
 
   for (let i = 0; i < 24; i++) assert.equal(plays(i), 3);
   for (let i = 24; i < 30; i++) assert.equal(plays(i), 4);
@@ -73,7 +73,7 @@ import { keepHistory, LEAD_TIME_MS } from "./history.ts";
     for (let now = STATION_EPOCH; now < applies - 8 * HOUR; now += HOUR)
       assert.deepEqual(
         getSchedule(updated, now, 3).map((s) => [s.show.slug, s.startsAt]),
-        getSchedule(shows, now, 3).map((s) => [s.show.slug, s.startsAt])
+        getSchedule(shows, now, 3).map((s) => [s.show.slug, s.startsAt]),
       );
 
     const later = getSchedule(updated, applies + 2 * HOUR, 200);
@@ -87,7 +87,7 @@ import { keepHistory, LEAD_TIME_MS } from "./history.ts";
     const [kept] = keepHistory(
       [show(1)],
       [{ ...show(1), title: "Renamed", duration: HOUR }],
-      NOW
+      NOW,
     );
     assert.equal(kept.title, "Renamed");
     assert.equal(kept.duration, 2 * HOUR);
@@ -100,7 +100,7 @@ import { keepHistory, LEAD_TIME_MS } from "./history.ts";
     assert.equal(keepHistory(removed, [show(1)], NOW)[0].removedAt, undefined);
     assert.deepEqual(
       keepHistory(removed, [show(1)], NOW + 2 * LEAD_TIME_MS),
-      removed
+      removed,
     );
   });
 }

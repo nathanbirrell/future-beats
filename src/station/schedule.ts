@@ -82,7 +82,7 @@ const createDealer = (shows: CatalogueShow[]) => {
     .sort(
       (a, b) =>
         b.show.publishedAt.localeCompare(a.show.publishedAt) ||
-        b.show.slug.localeCompare(a.show.slug)
+        b.show.slug.localeCompare(a.show.slug),
     );
   const changes = newestFirst
     .flatMap(({ from, until }) => [from, until])
@@ -136,7 +136,7 @@ const dealers = new WeakMap<CatalogueShow[], ReturnType<typeof createDealer>>();
 export const getSchedule = (
   shows: CatalogueShow[],
   now: number,
-  upcoming = 0
+  upcoming = 0,
 ): Slot[] => {
   let deal = dealers.get(shows);
   if (!deal) dealers.set(shows, (deal = createDealer(shows)));
