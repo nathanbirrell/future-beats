@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # The catalogue job starts CI on its own branch
+  workflow_dispatch:
 
 permissions:
   contents: read

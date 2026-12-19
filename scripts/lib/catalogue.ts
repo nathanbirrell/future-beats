@@ -109,3 +109,36 @@ export async function saveCatalogue(
   const catalogue = keepHistory(previous, found, Date.now());
   await writeFile(output, JSON.stringify(catalogue));
 }
+
+/** The pull request text for a refreshed catalogue */
+export function describeChanges(
+  before: CatalogueShow[],
+  after: CatalogueShow[],
+): string {
+  const old = new Map(before.map((show) => [show.slug, show]));
+  const added = after.filter((show) => !old.has(show.slug));
+  const removed = after.filter(
+    (show) => show.removedAt && !old.get(show.slug)?.removedAt,
+  );
+  const dates = [
+    ...added.map((show) => show.addedAt),
+    ...removed.map((show) => show.removedAt),
+  ]
+    .filter((date) => date !== undefined)
+    .sort();
+  const list = (shows: CatalogueShow[]) =>
+    shows.map((show) => `- ${show.title}`).join("\n");
+
+  const parts = ["New from the weekly catalogue refresh."];
+  if (dates[0])
+    parts.push(
+      `**Merge this and ship it from \`natee.biz\` before ${dates[0].slice(0, 16).replace("T", " ")} UTC**, or listeners jump to a different show.`,
+    );
+  if (added.length) parts.push(`## Added\n\n${list(added)}`);
+  if (removed.length)
+    parts.push(
+      `## Removed\n\n${list(removed)}\n\nA removal is permanent once its date passes. Check that these are really gone from SoundCloud.`,
+    );
+  if (!dates.length) parts.push("No shows added or removed.");
+  return `${parts.join("\n\n")}\n`;
+}

@@ -26,6 +26,16 @@ the database up to #655, where it stops, and from
 [Soulection's tracklist site](https://radio.soulection.com) after that. Commit
 those too.
 
+### Weekly refresh
+
+The [Refresh catalogue](.github/workflows/refresh-catalogue.yml) job runs
+`pnpm catalogue`'s scripts every Monday (Melbourne time) and opens a pull request
+when something changed. It can also be run by hand from the Actions tab. It needs
+the `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` repository secrets.
+
+After merging it, `natee.biz` opens its own pull request to ship the change.
+GitHub turns the schedule off after 60 days without activity in this repository.
+
 ## Set-up your dev server
 
 Install [mise](https://mise.jdx.dev), then install Node, pnpm and the dependencies:

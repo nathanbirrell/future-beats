@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, test } from "vitest";
 import {
+  describeChanges,
   parseFeed,
   parseSoundPage,
   readFeed,
@@ -177,4 +178,30 @@ test("a show that is no longer found stays listed, marked as removed", async () 
   assert.equal(saved.length, 2);
   assert.ok(Date.parse(saved[0].removedAt) > Date.now());
   assert.equal(saved[1].removedAt, undefined);
+});
+
+test("the change summary lists shows and the date to ship by", () => {
+  const show = (slug: string) => ({
+    slug,
+    title: `Show #${slug}`,
+    publishedAt: "2020-01-01",
+    duration: 1,
+    artwork: null,
+    soundcloud: "",
+  });
+  const body = describeChanges(
+    [show("1")],
+    [
+      { ...show("1"), removedAt: "2030-01-05T10:00:00.000Z" },
+      { ...show("2"), addedAt: "2030-01-04T09:30:00.000Z" },
+    ],
+  );
+
+  assert.match(body, /before 2030-01-04 09:30 UTC/);
+  assert.match(body, /## Added\n\n- Show #2/);
+  assert.match(body, /## Removed\n\n- Show #1/);
+  assert.match(
+    describeChanges([show("1")], [show("1")]),
+    /No shows added or removed/,
+  );
 });
