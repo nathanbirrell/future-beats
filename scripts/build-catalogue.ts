@@ -11,11 +11,15 @@
 // The schedule is dealt from this file, so shows are never deleted from it, and
 // changes take effect a few days ahead: see src/station/history.ts.
 import { readFile } from "node:fs/promises";
+import type { CatalogueShow } from "../src/station/schedule.ts";
 import {
   parseSoundPage,
   readFeed,
   saveCatalogue,
   toShow,
+  type Row,
+  type Show,
+  type Sound,
 } from "./lib/catalogue.ts";
 
 const { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: key } =
@@ -30,7 +34,7 @@ const FEED =
   "https://feeds.soundcloud.com/users/soundcloud:users:483960/sounds.rss";
 // Published after the database stopped, but too old to be in the feed. Links
 // are from Soulection's tracklist site, radio.soulection.com
-const NOT_IN_FEED = {
+const NOT_IN_FEED: Record<number, string> = {
   656: "show-656-unreleased-footwork-world-sounds",
   657: "show-657-chelo-takeover-edits-blends-classics",
   658: "show-658-lovers-rock-soulful-house-and-rb",
@@ -49,7 +53,7 @@ const response = await fetch(`${url}/rest/v1/shows?${query}`, {
   headers: { apikey: key },
 });
 if (!response.ok) throw new Error(`Supabase: HTTP ${response.status}`);
-const rows = (await response.json()).filter(
+const rows = ((await response.json()) as Row[]).filter(
   (row) => Number(row.slug) >= FIRST_EPISODE && row.links?.soundcloud,
 );
 
@@ -58,13 +62,15 @@ const newest = Math.max(...rows.map((row) => Number(row.slug) || 0));
 // Shows after the database's last one, keyed by episode number so that each is
 // listed once. Ones already in the catalogue are kept, because the feed only
 // goes back so far.
-const newer = new Map();
-const addNewer = (number, soundcloud) => {
+const newer = new Map<number, Row>();
+const addNewer = (number: number, soundcloud: string) => {
   if (number > newest)
     newer.set(number, { slug: String(number), links: { soundcloud } });
 };
 
-const previous = JSON.parse(await readFile(OUTPUT, "utf8"));
+const previous: CatalogueShow[] = JSON.parse(
+  await readFile(OUTPUT, "utf8"),
+);
 for (const show of previous)
   addNewer(Number(show.slug), show.soundcloud);
 for (const [number, path] of Object.entries(NOT_IN_FEED))
@@ -74,16 +80,19 @@ for (const [number, link] of await readFeed(FEED, fetch))
   addNewer(number, link);
 
 const latest = Math.max(newest, ...newer.keys());
-const unlisted = [];
+const unlisted: number[] = [];
 for (let number = newest + 1; number <= latest; number++)
   if (!newer.has(number)) unlisted.push(number);
 if (unlisted.length) console.warn(`No link found for: ${unlisted.join(", ")}`);
 
-rows.push(...[...newer.keys()].sort((a, b) => a - b).map((n) => newer.get(n)));
+rows.push(...[...newer.keys()].sort((a, b) => a - b).map((n) => newer.get(n)!));
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function readSoundCloud(link, attempt = 1) {
+async function readSoundCloud(
+  link: string,
+  attempt = 1,
+): Promise<Sound | null> {
   const page = await fetch(link);
   if (page.status === 404 || page.status === 410) return null;
   if (!page.ok) {
@@ -94,8 +103,8 @@ async function readSoundCloud(link, attempt = 1) {
   return parseSoundPage(await page.text(), link);
 }
 
-const shows = [];
-const dropped = [];
+const shows: Show[] = [];
+const dropped: string[] = [];
 let next = 0;
 
 async function worker() {
