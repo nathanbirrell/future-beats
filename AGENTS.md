@@ -8,6 +8,7 @@ Future Beats: a static Vite and React app that plays old Soulection Radio shows 
 mise install && pnpm install
 pnpm dev          # local server, needs the certificates described in README.md
 pnpm test         # unit tests
+pnpm test:e2e     # browser tests of the built site, see README.md
 pnpm typecheck
 pnpm lint
 pnpm build        # static site in dist/
@@ -15,7 +16,8 @@ pnpm build        # static site in dist/
 
 ## Making changes
 
-- Before calling work done, run `pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm build`. Check visual and playback changes in a browser.
+- Before calling work done, run `pnpm test`, `pnpm test:e2e`, `pnpm typecheck`,
+  `pnpm lint` and `pnpm build`. Check visual and playback changes in a browser.
 - Commit each logical change on its own, with a Conventional Commits message (`feat:`, `fix:`, `chore:`).
 - Work in a git worktree by default, so the main checkout and other sessions are left alone:
   `git fetch && git worktree add .claude/worktrees/<name> -b <branch> origin/main`.

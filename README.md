@@ -64,6 +64,14 @@ Open [https://localhost:3000](https://localhost:3000) with your browser to see t
 pnpm test
 ```
 
+The end-to-end tests in [e2e/](e2e) build the site and drive it in Chromium, with
+a silent stand-in for the SoundCloud widget and a stopped clock:
+
+```bash
+pnpm exec playwright install chromium   # once
+pnpm test:e2e
+```
+
 ## Deploy
 
 `pnpm build` writes a static site to `dist/`. The `VITE_*` variables in

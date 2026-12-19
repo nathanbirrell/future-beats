@@ -7,9 +7,12 @@
 
 # testing
 /coverage
+/test-results
+/playwright-report
 
 # production
 /dist
+/dist-e2e
 
 # misc
 .DS_Store
