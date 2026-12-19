@@ -7,8 +7,9 @@
     "dev-next": "PORT=3001 next dev",
     "dev-ssl-proxy": "npx local-ssl-proxy --key .ssl/key.pem --cert .ssl/cert.pem --source 3000 --target 3001",
     "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "node --experimental-strip-types --test src/station/*.test.ts",
+    "catalogue": "set -a && . ./.env.local && node scripts/build-catalogue.mjs && node scripts/build-tracklists.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.36.0",
@@ -18,8 +19,7 @@
     "next": "latest",
     "prettier": "^3.0.3",
     "react": "latest",
-    "react-dom": "latest",
-    "react-use": "^17.4.0"
+    "react-dom": "latest"
   },
   "devDependencies": {
     "@types/node": "latest",

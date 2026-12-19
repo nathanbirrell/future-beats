@@ -1,4 +1,20 @@
-## TODO: update doco
+# Future Beats
+
+An unofficial 24/7 radio station that plays old Soulection Radio shows.
+
+## How the station works
+
+There is no streaming server. The schedule in [src/station/schedule.ts](src/station/schedule.ts)
+is worked out from the clock, so everyone who tunes in hears the same moment of the
+same show. Audio comes from SoundCloud's official player.
+
+`public/catalogue.json` lists the shows on air. Refresh it with `npm run catalogue`
+and commit the result. Changing the catalogue re-deals the schedule, so listeners
+jump to a different show at the next reload.
+
+The same command saves a tracklist to `public/tracklists/` for each show after
+#655, where the database stops, from
+[Soulection's tracklist site](https://radio.soulection.com). Commit those too.
 
 ## Set-up your dev server
 
@@ -19,45 +35,38 @@ mkcert -cert-file .ssl/cert.pem -key-file .ssl/key.pem localhost "*.localhost" l
 Make a `.env.local` file:
 
 ```bash
-HTTPS=true
-SSL_CRT_FILE=.ssl/cert.pem
-SSL_KEY_FILE=.ssl/key.pem
-
-REACT_APP_SUPABASE_URL=https://API_URL.supabase.co
-REACT_APP_SUPABASE_ANON_KEY=API_KEY
-SUPABASE_OPENAPI_URL=https://API_URL.supabase.co/rest/v1/?apikey=API_KEY
-
-REACT_APP_SOULECTION_BASE_URL=https://soulection.com/
+NEXT_PUBLIC_SUPABASE_URL=https://API_URL.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=API_KEY
+NEXT_PUBLIC_GITHUB_PROJECT=https://github.com/nathanbirrell/future-beats
+NEXT_PUBLIC_SUPPORT_LINK=SUPPORT_URL
 ```
 
 Run your dev server:
 
 ```bash
-source .env.local
-
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-## Generate Typescript Types
+## Test
 
 ```bash
-# Can't put this into package.json due to env variables
-# TODO: update to use supabase cli https://supabase.com/docs/guides/api/rest/generating-types#generating-types-using-supabase-cli
-npx openapi-typescript@5 $SUPABASE_OPENAPI_URL  --output src/types-supabase.d.ts --version 2
+npm test
 ```
 
-## Adding new SVG icons
+## Deploy
 
-Optimise your files:
+`npm run build` writes a static site to `out/`. The `NEXT_PUBLIC_*` variables in
+`.env.local` are built into it.
+
+On its own Cloudflare Pages project (then add a custom domain such as `radio.natee.biz`):
 
 ```bash
-npx svgo -f ~/path/to/input/files ./public/icons
+npm run build
+npx wrangler pages deploy out --project-name future-beats
 ```
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+`natee.biz/futurebeats` is built by the `natee.biz` repo itself: its build
+clones this repo's `master` branch and builds it, so nothing built is checked in.
+A push here goes live at the next `natee.biz` deploy.
