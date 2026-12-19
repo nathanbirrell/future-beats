@@ -12,9 +12,10 @@ same show. Audio comes from SoundCloud's official player.
 and commit the result. Changing the catalogue re-deals the schedule, so listeners
 jump to a different show at the next reload.
 
-The same command saves a tracklist to `public/tracklists/` for each show after
-#655, where the database stops, from
-[Soulection's tracklist site](https://radio.soulection.com). Commit those too.
+The same command saves a tracklist to `public/tracklists/` for each show: from
+the database up to #655, where it stops, and from
+[Soulection's tracklist site](https://radio.soulection.com) after that. Commit
+those too.
 
 ## Set-up your dev server
 
@@ -39,7 +40,8 @@ mkcert -cert-file .ssl/cert.pem -key-file .ssl/key.pem localhost "*.localhost" l
 
 [Read more](https://geekflare.com/local-dev-environment-ssl/)
 
-Make a `.env.local` file:
+Make a `.env.local` file. The Supabase variables are only needed by
+`pnpm catalogue`:
 
 ```bash
 VITE_SUPABASE_URL=https://API_URL.supabase.co

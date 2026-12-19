@@ -21,9 +21,3 @@ export const millisecondsToDuration = (milliseconds: number) => {
   const minutes = pad(Math.floor(total / 60) % 60);
   return `${hours ? `${hours}:` : ""}${minutes}:${pad(total % 60)}`;
 };
-
-/** "04:20:13" or "20:13" to milliseconds */
-export const durationStringToMilliseconds = (value: string | null) => {
-  if (!value || !/^(\d+:)?\d+:\d+$/.test(value)) return undefined;
-  return value.split(":").reduce((sum, part) => sum * 60 + Number(part), 0) * 1000;
-};
