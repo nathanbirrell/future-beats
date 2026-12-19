@@ -1,5 +1,12 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "printWidth": 80,
-  "ignorePatterns": ["public/", "dist/", "dist-e2e/", "playwright-report/", "test-results/", ".claude/"]
+  "ignorePatterns": [
+    "public/",
+    "dist/",
+    "dist-e2e/",
+    "playwright-report/",
+    "test-results/",
+    ".claude/"
+  ]
 }

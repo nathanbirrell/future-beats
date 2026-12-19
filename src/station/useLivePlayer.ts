@@ -22,7 +22,7 @@ export const isTunedIn = (status: Status) =>
 export const useLivePlayer = (
   iframe: React.RefObject<HTMLIFrameElement>,
   slot: Slot | undefined,
-  now: () => number
+  now: () => number,
 ) => {
   const [status, setStatus] = useState<Status>("off");
   const [ready, setReady] = useState(false);

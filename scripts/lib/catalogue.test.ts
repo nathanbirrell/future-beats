@@ -154,8 +154,8 @@ beforeEach(async () => {
 });
 afterEach(() => rm(dir, { recursive: true }));
 
-const found: Show[] = ["700", "701"].map(
-  (slug) => toShow({ ...row, slug }, sound)!,
+const found: Show[] = ["700", "701"].map((slug) =>
+  toShow({ ...row, slug }, sound)!,
 );
 
 test("the catalogue is kept when over half the shows fail", async () => {

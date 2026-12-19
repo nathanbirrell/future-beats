@@ -125,7 +125,7 @@ const createRenderer = (canvas: HTMLCanvasElement) => {
   gl.bufferData(
     gl.ARRAY_BUFFER,
     new Float32Array([-1, -1, 3, -1, -1, 3]),
-    gl.STATIC_DRAW
+    gl.STATIC_DRAW,
   );
   const point = gl.getAttribLocation(program, "point");
   gl.enableVertexAttribArray(point);
@@ -146,8 +146,15 @@ const createRenderer = (canvas: HTMLCanvasElement) => {
     for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
       gl.texParameteri(gl.TEXTURE_2D, side, gl.MIRRORED_REPEAT);
     gl.texImage2D(
-      gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE,
-      new Uint8Array([0, 0, 0, 255])
+      gl.TEXTURE_2D,
+      0,
+      gl.RGBA,
+      1,
+      1,
+      0,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      new Uint8Array([0, 0, 0, 255]),
     );
     return texture;
   });
@@ -156,9 +163,7 @@ const createRenderer = (canvas: HTMLCanvasElement) => {
   const upload = (unit: number, art: ImageData) => {
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, textures[unit]);
-    gl.texImage2D(
-      gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, art
-    );
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, art);
   };
 
   return {
@@ -208,7 +213,7 @@ export const Background = ({ src }: { src: string }) => {
         : Math.min(1, (now - fadeStart.current) / FADE_MS);
       renderer.current!.draw(
         still.matches ? offset : offset + now / 1000,
-        fade
+        fade,
       );
     };
     // The browser stops these callbacks while the tab is hidden

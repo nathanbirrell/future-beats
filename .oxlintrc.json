@@ -8,5 +8,11 @@
     "react/refs": "off",
     "react/set-state-in-effect": "off"
   },
-  "ignorePatterns": ["dist/", "dist-e2e/", "playwright-report/", "test-results/", ".claude/"]
+  "ignorePatterns": [
+    "dist/",
+    "dist-e2e/",
+    "playwright-report/",
+    "test-results/",
+    ".claude/"
+  ]
 }

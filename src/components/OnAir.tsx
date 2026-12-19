@@ -45,11 +45,7 @@ export const OnAir = ({
         First broadcast {formatDate(show.publishedAt)}
       </p>
 
-      <PlayButton
-        status={status}
-        disabled={disabled}
-        onClick={onToggle}
-      />
+      <PlayButton status={status} disabled={disabled} onClick={onToggle} />
 
       <p className="h-5 text-xs opacity-80" aria-live="polite">
         {status === "tuning" && "Tuning in…"}

@@ -57,11 +57,8 @@ const addNewer = (number: number, soundcloud: string) => {
     newer.set(number, { slug: String(number), links: { soundcloud } });
 };
 
-const previous: CatalogueShow[] = JSON.parse(
-  await readFile(OUTPUT, "utf8"),
-);
-for (const show of previous)
-  addNewer(Number(show.slug), show.soundcloud);
+const previous: CatalogueShow[] = JSON.parse(await readFile(OUTPUT, "utf8"));
+for (const show of previous) addNewer(Number(show.slug), show.soundcloud);
 for (const [number, path] of Object.entries(NOT_IN_FEED))
   addNewer(Number(number), `https://soundcloud.com/soulection/${path}`);
 
