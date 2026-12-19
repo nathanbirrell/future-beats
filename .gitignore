@@ -23,6 +23,9 @@ yarn-error.log*
 # local env files
 .env*.local
 
+# git worktrees
+/.claude/worktrees/
+
 # vercel
 .vercel
 

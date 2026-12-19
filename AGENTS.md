@@ -17,7 +17,11 @@ pnpm build        # static site in dist/
 
 - Before calling work done, run `pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm build`. Check visual and playback changes in a browser.
 - Commit each logical change on its own, with a Conventional Commits message (`feat:`, `fix:`, `chore:`).
-- Work on a branch and open a PR against `main`.
+- Work in a git worktree by default, so the main checkout and other sessions are left alone:
+  `git fetch && git worktree add .claude/worktrees/<name> -b <branch> origin/main`.
+  In a new worktree, run `mise trust && mise install && pnpm install`, and copy `.env.local`
+  and `.ssl/` from the main checkout if you need them. If you are already in a worktree, stay in it.
+- Open a PR against `main`.
 
 ## Writing
 
