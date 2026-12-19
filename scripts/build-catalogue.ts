@@ -1,5 +1,5 @@
 // Snapshots the station's catalogue into public/catalogue.json.
-// Run with `npm run catalogue`, then commit the result.
+// Run with `pnpm catalogue`, then commit the result.
 //
 // The show list up to #655 comes from the Soulection database, which stopped
 // updating there. Later shows come from the RSS feed of Soulection's SoundCloud

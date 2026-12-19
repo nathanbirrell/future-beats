@@ -32,11 +32,8 @@ pnpm build        # static site in dist/
 
 ## Shipping to production
 
-Merging to `main` here does not ship anything by itself. For a change to reach
-production, `~/dev/natee.biz` must be updated: it serves this app at
-`natee.biz/futurebeats`.
+Merging to `main` here does not ship anything by itself. `natee.biz` (`~/dev/natee.biz`)
+serves this app at `natee.biz/futurebeats`, and builds it from a pinned commit of this repo.
 
-- The plan is for `natee.biz` to clone this repo's `main` and build it, using
-  `scripts/build-futurebeats.mjs`. That is not merged yet, so check how
-  `natee.biz` currently gets the app before you rely on it.
+- To ship, update the pin in its `scripts/build-futurebeats.ts` through a PR there.
 - If you change how this repo installs or builds, `natee.biz` has to change to match.

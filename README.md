@@ -93,4 +93,6 @@ pnpm dlx wrangler pages deploy dist --project-name future-beats
 
 `natee.biz/futurebeats` is built by the `natee.biz` repo itself: its build
 clones this repo's `main` branch and builds it, so nothing built is checked in.
-A push here goes live at the next `natee.biz` deploy.
+It builds a pinned commit, so a change here
+goes live only after the pin in `natee.biz`'s `scripts/build-futurebeats.ts` is
+updated.
