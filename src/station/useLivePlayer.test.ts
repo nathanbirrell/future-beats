@@ -106,6 +106,19 @@ const renderLive = async () => {
 const livePosition = (onAir = first) => Date.now() - onAir.startsAt;
 
 describe("tuning in", () => {
+  test("starts on load where the browser allows it", async () => {
+    const { result } = await render();
+    await loadScript();
+    await soundcloud.emit("READY");
+    expect(soundcloud.widget.play).toHaveBeenCalledTimes(1);
+    // Nothing to show until audio starts, in case the browser refuses
+    expect(result.current.status).toBe("off");
+
+    await soundcloud.emit("PLAY");
+    expect(result.current.status).toBe("live");
+    expect(soundcloud.widget.seekTo).toHaveBeenCalledWith(livePosition());
+  });
+
   test("is not ready until the widget is", async () => {
     const { result, iframe } = await render();
     expect(iframe.src).toContain(encodeURIComponent(first.show.soundcloud));
@@ -250,6 +263,7 @@ describe("changing show", () => {
     const { result, rerender } = await render();
     await loadScript();
     await soundcloud.emit("READY");
+    soundcloud.widget.play.mockClear();
 
     rerender(second);
     const { options } = changeOver();
