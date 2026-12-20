@@ -113,6 +113,12 @@ export const useLivePlayer = (
     return () => clearTimeout(timeout);
   }, [status]);
 
+  // Start on load where the browser allows it. The status stays "off" until
+  // audio starts, so a refusal just leaves the play button to be pressed.
+  useEffect(() => {
+    if (ready) widget.current?.play();
+  }, [ready]);
+
   const tuneIn = useCallback(() => {
     if (!widget.current) return;
     listening.current = true;

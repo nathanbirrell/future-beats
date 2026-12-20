@@ -31,10 +31,9 @@ test("shows what is on air and the three shows after it", async ({ page }) => {
   }
 });
 
-test("tunes in to the broadcast, then stops", async ({ page }) => {
+test("starts on load, then stops", async ({ page }) => {
   await openStation(page, slot.startsAt + TEN_MINUTES);
 
-  await page.getByRole("button", { name: "Tune in" }).click();
   const stop = page.getByRole("button", { name: "Stop listening" });
   await expect(stop).toHaveAttribute("data-status", "live");
   await expect
@@ -54,7 +53,6 @@ test("plays the next show when one ends", async ({ page }) => {
   const [ending, next] = scheduleAt(now);
   await openStation(page, now);
 
-  await page.getByRole("button", { name: "Tune in" }).click();
   const stop = page.getByRole("button", { name: "Stop listening" });
   await expect(stop).toHaveAttribute("data-status", "live");
   expect(await page.evaluate(() => window.fakePlayer.url)).toBe(
